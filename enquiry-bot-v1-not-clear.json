@@ -1,0 +1,102 @@
+{
+  "name": "Enquiry bot v1",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "enquiry",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "labA1",
+      "name": "Website form",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "enquiry"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b=$json.body; return [{json:{name:b.name,email:b.email,message:b.message,budget:b.budget}}];"
+      },
+      "id": "labA2",
+      "name": "Tidy up",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const j=$json; const priority = Number(j.budget)>=5000 ? 'call today' : 'reply this week'; return [{json:{...j,priority}}];"
+      },
+      "id": "labA3",
+      "name": "Set priority",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({status:'accepted', row:$json}) }}",
+        "options": {}
+      },
+      "id": "labA4",
+      "name": "Confirm",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Website form": {
+      "main": [
+        [
+          {
+            "node": "Tidy up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set priority": {
+      "main": [
+        [
+          {
+            "node": "Confirm",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tidy up": {
+      "main": [
+        [
+          {
+            "node": "Set priority",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
